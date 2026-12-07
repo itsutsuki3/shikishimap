@@ -1,11 +1,12 @@
-(() => {
+(async () => {
   "use strict";
-  const { videos, places } = window.SHIKISHIMA_DATA;
+  const data = await (window.SHIKISHIMA_DATA_PROMISE || Promise.resolve(window.SHIKISHIMA_DATA));
+  const { videos, places } = data;
   const videoById = new Map(videos.map((video) => [video.id, video]));
   const nodes = {
     intro: document.querySelector("#intro"),
-    placeCount: document.querySelector("#place-count"),
-    videoCount: document.querySelector("#video-count"),
+    homeButton: document.querySelector("#home-button"),
+    csvEditLink: document.querySelector("#csv-edit-link"),
     sectionIndex: document.querySelector("#section-index"),
     sectionHeading: document.querySelector("#section-heading"),
     sectionCaption: document.querySelector("#section-caption"),
@@ -48,19 +49,11 @@
   map.touchPitch.disable();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
-  map.on("style.load", () => {
-    // Keep the basemap quiet so the place pins remain the focus.
-    (map.getStyle().layers || []).forEach((layer) => {
-      if (layer.type === "symbol") map.setLayoutProperty(layer.id, "visibility", "none");
-    });
-  });
   map.on("error", () => {
     if (mapErrorShown) return;
     mapErrorShown = true;
     toast("地図を読み込めませんでした。通信状況を確認して再読み込みしてください。");
   });
-  nodes.placeCount.textContent = String(places.length);
-  nodes.videoCount.textContent = String(videos.length);
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -112,13 +105,6 @@
     return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function setActiveMode() {
-    document.querySelectorAll(".mode-tab").forEach((button) => {
-      button.classList.toggle("is-active", button.dataset.mode === mode);
-      button.setAttribute("aria-current", button.dataset.mode === mode ? "page" : "false");
-    });
-  }
-
   function placesForVideo(videoId) {
     return places.filter((place) => place.videoIds.includes(videoId));
   }
@@ -166,7 +152,7 @@
     article.setAttribute("aria-label", `動画「${video.title}」の登場場所を表示`);
     const thumb = element("div", "video-thumb-wrap");
     const image = element("img", "video-thumb");
-    image.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
+    if (video.thumbnailUrl) image.src = video.thumbnailUrl;
     image.alt = "";
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
@@ -193,7 +179,7 @@
     const wrap = element("article", "feature-video");
     const link = externalLink(videoHref(video), "動画を再生");
     const image = element("img", "");
-    image.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
+    if (video.thumbnailUrl) image.src = video.thumbnailUrl;
     image.alt = `${video.title} のサムネイル`;
     image.loading = "lazy";
     link.append(image);
@@ -223,8 +209,10 @@
     main.append(meta, title, area, element("p", "place-description", place.description), element("span", "address", place.address));
     const actions = element("div", "place-actions");
     actions.append(externalLink(mapsUrl(place), "Google Maps ↗"), externalLink(mapsUrl(place, true), "Apple Maps ↗"));
-    const firstVideo = videoById.get(place.videoIds[0]);
-    if (firstVideo) actions.append(externalLink(videoHref(firstVideo, place.videoTimeSec), place.videoTimeSec != null ? `動画 · ${formatTime(place.videoTimeSec)} ↗` : "紹介動画 ↗", "video-link"));
+    const videoId = mode === "videos" && selectedVideo && place.videoIds.includes(selectedVideo) ? selectedVideo : place.videoIds[0];
+    const firstVideo = videoById.get(videoId);
+    const timeSec = firstVideo && place.videoTimeSecById ? place.videoTimeSecById[firstVideo.id] : place.videoTimeSec;
+    if (firstVideo) actions.append(externalLink(videoHref(firstVideo, timeSec), timeSec != null ? `動画 · ${formatTime(timeSec)} ↗` : "紹介動画 ↗", "video-link"));
     main.append(actions);
     article.append(number, main);
     article.addEventListener("mouseenter", () => setMarkerSelection(place.id));
@@ -305,7 +293,9 @@
   }
 
   function render() {
-    setActiveMode();
+    document.body.dataset.mode = mode;
+    if (nodes.homeButton) nodes.homeButton.hidden = mode === "home";
+    if (nodes.csvEditLink) nodes.csvEditLink.hidden = mode === "home";
     updateHead();
     nodes.searchTools.hidden = mode !== "search";
     nodes.nearbyTools.hidden = mode !== "nearby";
@@ -363,7 +353,7 @@
     selectedPlace = null;
     mode = "videos";
     render();
-    document.querySelector(".results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(".map-section").scrollIntoView({ behavior: "smooth", block: "start" });
     map.resize();
   }
 
@@ -377,7 +367,8 @@
     render();
     if (mode === "nearby") requestLocation();
     if (mode === "search") setTimeout(() => nodes.searchInput.focus({ preventScroll: true }), 50);
-    document.querySelector(".map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (mode === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    else document.querySelector(".map-section").scrollIntoView({ behavior: "smooth", block: "start" });
     map.resize();
   }
 
@@ -412,6 +403,7 @@
   }
 
   document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
+  if (nodes.homeButton) nodes.homeButton.addEventListener("click", () => setMode("home"));
   nodes.locateButton.addEventListener("click", () => {
     if (mode !== "nearby") mode = "nearby";
     render();
