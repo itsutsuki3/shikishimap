@@ -23,7 +23,7 @@ button { color: inherit; }
 .skip-link { position: absolute; top: -60px; left: 16px; z-index: 1000; background: var(--ink); color: white; padding: 10px 14px; }
 .skip-link:focus { top: 8px; }
 
-.topbar { min-height: 72px; padding: 0 clamp(22px, 5vw, 80px); display: flex; align-items: center; justify-content: space-between; background: var(--paper); border-bottom: 1px solid var(--line); }
+.topbar { min-height: 72px; padding: 0 clamp(22px, 5vw, 80px); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; background: #f6f5f1f2; backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand-mark { width: 31px; height: 31px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; gap: 3px; transform: rotate(-23deg); }
 .brand-mark i { width: 3px; height: 9px; display: block; border-radius: 4px; background: #f7eee4; }
@@ -34,8 +34,13 @@ button { color: inherit; }
 .brand-copy small { font: 500 8px/1 "DM Sans", sans-serif; letter-spacing: .17em; color: var(--muted); }
 .topbar-note { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; letter-spacing: .03em; }
 .live-dot, .map-note-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
-.about-link { text-decoration: none; font-size: 11px; color: var(--muted); }
-.about-link span { color: var(--accent); margin-left: 4px; }
+.topbar-actions { display: flex; align-items: center; gap: 16px; }
+.csv-edit-link { color: var(--muted); text-decoration: none; font-size: 10px; }
+.csv-edit-link:hover { color: var(--accent); }
+.csv-edit-link span { color: var(--accent); margin-left: 3px; }
+.home-button { border: 1px solid #d8d7ce; padding: 9px 13px; background: #fffefa; color: #55594f; font-size: 10px; cursor: pointer; transition: border-color .16s ease, color .16s ease; }
+.home-button:hover { border-color: #b7a598; color: var(--accent); }
+.home-button span { margin-right: 5px; font-size: 13px; }
 
 .mode-nav { min-height: 49px; display: flex; align-items: stretch; gap: clamp(18px, 3.3vw, 55px); padding: 0 clamp(22px, 5vw, 80px); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .mode-nav::-webkit-scrollbar { display: none; }
@@ -46,6 +51,9 @@ button { color: inherit; }
 
 main { max-width: 1400px; margin: 0 auto; }
 .intro { padding: clamp(45px, 6.2vw, 88px) clamp(22px, 7vw, 102px) 28px; }
+body[data-mode="home"] .intro { min-height: calc(100vh - 72px); display: flex; flex-direction: column; justify-content: center; padding-top: clamp(42px, 7vh, 80px); padding-bottom: clamp(42px, 7vh, 80px); }
+body[data-mode="nearby"] .intro, body[data-mode="videos"] .intro, body[data-mode="search"] .intro { display: none; }
+body[data-mode="home"] .map-section, body[data-mode="home"] .results-section, body[data-mode="home"] .about-section, body[data-mode="home"] .footer { display: none; }
 .intro-copy { max-width: 820px; }
 .eyebrow { color: #777971; margin: 0 0 20px; display: flex; align-items: center; gap: 12px; font: 500 9px/1.2 "DM Sans", sans-serif; letter-spacing: .18em; }
 .eyebrow-line { display: block; width: 32px; height: 1px; background: #b9b8ae; }
@@ -189,8 +197,10 @@ main { max-width: 1400px; margin: 0 auto; }
 @media (max-width: 760px) {
   .topbar { min-height: 63px; padding: 0 20px; }
   .topbar-note { display: none; }
+  .home-button { padding: 8px 10px; font-size: 9px; }
   .mode-nav { gap: 23px; padding: 0 20px; }
   .intro { padding: 43px 20px 21px; }
+  body[data-mode="home"] .intro { min-height: calc(100svh - 63px); padding-top: 36px; padding-bottom: 44px; }
   .intro h1 { font-size: clamp(34px, 8.6vw, 49px); }
   .intro-lede { font-size: 11px; }
   .entry-grid { grid-template-columns: 1fr; margin-top: 28px; }
@@ -223,3 +233,4 @@ main { max-width: 1400px; margin: 0 auto; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
