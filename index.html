@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="description" content="敷嶋てとらさんの動画で出会った場所を、地図と散歩の記録から探すファンメイドマップ。" />
+    <title>てとらさんぽ帖 — 敷嶋てとらさんのロケ地マップ</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">コンテンツへ移動</a>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="てとらさんぽ帖 ホーム">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-copy"><strong>てとらさんぽ帖</strong><small>SHIKISHIMA FIELD NOTES</small></span>
+      </a>
+      <div class="topbar-note"><span class="live-dot"></span> 動画の景色を、地図の上へ</div>
+      <a class="about-link" href="#about">この地図について <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <nav class="mode-nav" aria-label="場所の探し方">
+      <button class="mode-tab is-active" data-mode="home" type="button"><span class="tab-num">01</span> 入口</button>
+      <button class="mode-tab" data-mode="nearby" type="button"><span class="tab-num">02</span> 現在地から探す</button>
+      <button class="mode-tab" data-mode="videos" type="button"><span class="tab-num">03</span> 動画から探す</button>
+      <button class="mode-tab" data-mode="search" type="button"><span class="tab-num">04</span> 検索から探す</button>
+    </nav>
+
+    <main id="content">
+      <section class="intro" id="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span>FIELD GUIDE</span><span class="eyebrow-line"></span><span>VOL. 01 / TOKYO</span></p>
+          <h1 id="intro-title">あの動画の続きを、<br /><em>歩いてみよう。</em></h1>
+          <p class="intro-lede">敷嶋てとらさんの動画に登場した場所を、<br class="desktop-break" />散歩の記録といっしょにたどるファンメイドマップ。</p>
+        </div>
+        <div class="entry-grid" aria-label="探し方を選ぶ">
+          <button class="entry-card entry-nearby" data-mode="nearby" type="button">
+            <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 10c0 5.1-7.5 11.5-7.5 11.5S4.5 15.1 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <span class="entry-text"><strong>現在地から探す</strong><small>近くの場所を距離順に</small></span><span class="entry-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="entry-card entry-videos" data-mode="videos" type="button">
+            <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m10 9 5 3-5 3z"/></svg></span>
+            <span class="entry-text"><strong>動画から探す</strong><small>サムネイルから散歩先へ</small></span><span class="entry-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="entry-card entry-search" data-mode="search" type="button">
+            <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg></span>
+            <span class="entry-text"><strong>検索から探す</strong><small>場所や動画名で見つける</small></span><span class="entry-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div class="intro-foot"><span>登録地点 <strong id="place-count">—</strong></span><span class="intro-foot-sep">·</span><span>散歩動画 <strong id="video-count">—</strong></span><span class="intro-foot-right">地図を動かして、気になるピンを選んでください <span aria-hidden="true">↓</span></span></div>
+      </section>
+
+      <section class="map-section" aria-label="場所の地図">
+        <div class="section-label"><span class="section-index" id="section-index">MAP / 01</span><h2 id="section-heading">散歩の舞台</h2><span class="section-caption" id="section-caption">東京から、ゆっくりと。</span></div>
+        <div class="map-frame">
+          <div id="map" role="application" aria-label="敷嶋てとらさんが訪れた場所の地図"></div>
+          <div class="map-note"><span class="map-note-dot"></span> <span id="map-note-text">登録地点を表示中</span></div>
+          <button class="locate-button" id="locate-button" type="button" aria-label="現在地を地図に表示" title="現在地"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+          <div class="map-attribution-note">© OpenStreetMap © CARTO</div>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-heading">
+        <div class="results-head">
+          <div><p class="eyebrow results-eyebrow">YOUR NEXT DETOUR</p><h2 id="results-heading">場所を選ぶ</h2><p class="results-sub" id="results-sub">気になる場所を開くと、紹介された動画へ戻れます。</p></div>
+          <button class="clear-button" id="clear-filter" type="button" hidden>動画を選び直す <span aria-hidden="true">↺</span></button>
+        </div>
+        <div class="search-tools" id="search-tools" hidden>
+          <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg><input id="search-input" type="search" autocomplete="off" placeholder="動画名、駅、喫茶店など" aria-label="動画名や場所を検索" /><kbd>⌘ / Ctrl K</kbd></label>
+          <p>この地図に登録された動画・場所から探します。</p>
+        </div>
+        <div class="nearby-tools" id="nearby-tools" hidden><p id="nearby-status">近くの場所を探すには、現在地を使います。</p><button type="button" class="text-action" id="retry-location">現在地を取得 <span aria-hidden="true">↗</span></button></div>
+        <div class="video-feature" id="video-feature" hidden></div>
+        <div class="results-grid" id="results-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="about-section" id="about">
+        <div class="about-left"><p class="eyebrow">A FAN-MADE MAP</p><h2>動画の景色を、<br />その場所で。</h2></div>
+        <div class="about-right"><p>てとらさんの散歩や旅の動画で紹介された場所を集めた、非公式のファンメイドマップです。動画で訪れたことを確認できる地点から少しずつ掲載しています。</p><p>位置は公開されている施設の住所や地図情報をもとにしています。営業日や営業時間は変わることがあるので、お出かけ前に各施設の最新情報をご確認ください。</p><div class="about-links"><a href="https://www.youtube.com/channel/UChAQQ9at2MDlXjvQX3vL3Yw" target="_blank" rel="noopener">敷嶋てとらch. <span>↗</span></a><a href="https://x.com/tetratex_ch" target="_blank" rel="noopener">X @tetratex_ch <span>↗</span></a></div></div>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="footer-brand" href="#home">てとらさんぽ帖</a><span>UNOFFICIAL FAN PROJECT · 2026</span><a href="#about">About this map ↑</a></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="data/data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

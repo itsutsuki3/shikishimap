@@ -1,0 +1,8 @@
+/.assetsignore
+/.github
+/README.md
+/package.json
+/wrangler.jsonc
+/.gitignore
+/.wrangler
+/node_modules
