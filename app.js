@@ -47,10 +47,7 @@
   map.touchZoomRotate.disableRotation();
   map.touchPitch.disable();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-  map.addControl(new maplibregl.AttributionControl({
-    compact: true,
-    customAttribution: "© OpenFreeMap © OpenMapTiles Data from OpenStreetMap"
-  }), "bottom-left");
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
   map.on("style.load", () => {
     // Keep the basemap quiet so the place pins remain the focus.
     (map.getStyle().layers || []).forEach((layer) => {
@@ -446,3 +443,4 @@
   render();
   requestAnimationFrame(() => map.resize());
 })();
+
