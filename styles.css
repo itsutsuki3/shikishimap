@@ -76,15 +76,14 @@ main { max-width: 1400px; margin: 0 auto; }
 .section-caption { margin-left: auto; color: var(--muted); font-size: 10px; }
 .map-frame { position: relative; height: clamp(340px, 45vw, 510px); background: #e6e8e3; border: 1px solid var(--line); overflow: hidden; }
 #map { width: 100%; height: 100%; }
-.leaflet-container { font-family: "Noto Sans JP", sans-serif; background: #eceee8; }
-.leaflet-control-attribution { font: 9px/1.3 "DM Sans", sans-serif !important; background: rgba(255,255,255,.8) !important; }
-.leaflet-control-attribution a { color: #596659 !important; }
-.leaflet-control-zoom { border: 1px solid #d5d7d0 !important; border-radius: 2px !important; box-shadow: 0 4px 16px #262b2416 !important; }
-.leaflet-control-zoom a { color: #454b43 !important; background: #fffefa !important; border-color: #e7e5df !important; }
-.leaflet-popup-content-wrapper { border-radius: 3px; box-shadow: 0 5px 25px #21251f21; }
-.leaflet-popup-content { margin: 13px 16px; font-size: 12px; }
-.popup-category { display: block; color: var(--accent); font-size: 9px; margin-bottom: 4px; }
-.popup-name { font-weight: 600; }
+.maplibregl-map { font-family: "Noto Sans JP", sans-serif; background: #eceee8; }
+.maplibregl-ctrl-attrib { font: 9px/1.3 "DM Sans", sans-serif !important; background: rgba(255,255,255,.8) !important; }
+.maplibregl-ctrl-attrib a { color: #596659 !important; }
+.maplibregl-ctrl-group { border: 1px solid #d5d7d0 !important; border-radius: 2px !important; box-shadow: 0 4px 16px #262b2416 !important; }
+.maplibregl-ctrl-group button { color: #454b43 !important; background-color: #fffefa !important; }
+.maplibregl-ctrl-group button:hover { background-color: #f2f0e9 !important; }
+.maplibregl-ctrl-bottom-left { left: 8px; bottom: 6px; }
+.maplibregl-ctrl-bottom-right { right: 8px; bottom: 7px; }
 .map-note { position: absolute; z-index: 500; left: 16px; top: 16px; display: flex; align-items: center; gap: 8px; padding: 9px 12px; color: #41453f; background: rgba(255,254,250,.93); box-shadow: 0 2px 12px #262b2412; font-size: 10px; }
 .map-note-dot { width: 6px; height: 6px; background: var(--olive); }
 .locate-button { position: absolute; right: 14px; bottom: 27px; z-index: 500; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #dddcd5; border-radius: 3px; background: #fffefa; color: #42483f; box-shadow: 0 3px 14px #25292020; cursor: pointer; }
@@ -92,7 +91,8 @@ main { max-width: 1400px; margin: 0 auto; }
 .locate-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .locate-button svg circle:first-child { fill: currentColor; stroke: none; }
 .map-attribution-note { position: absolute; left: 9px; bottom: 7px; z-index: 500; color: #62655d; font: 8px "DM Sans", sans-serif; background: #fffefa9e; padding: 2px 4px; pointer-events: none; }
-.place-marker { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50% 50% 50% 2px; transform: rotate(-45deg); background: var(--accent); border: 2px solid #fffefa; color: white; box-shadow: 0 2px 6px #241d1a45; }
+.place-marker-wrap { width: 31px; height: 31px; display: grid; place-items: end center; }
+.place-marker { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border-radius: 50% 50% 50% 2px; transform: rotate(-45deg); background: var(--accent); border: 2px solid #fffefa; color: white; box-shadow: 0 2px 6px #241d1a45; cursor: pointer; }
 .place-marker span { transform: rotate(45deg); font: 700 8px "DM Sans", sans-serif; }
 .place-marker.is-active { width: 31px; height: 31px; background: #35493f; z-index: 800 !important; }
 .user-marker { width: 18px; height: 18px; border: 4px solid white; border-radius: 50%; background: #4674b8; box-shadow: 0 0 0 8px #4674b82c, 0 1px 8px #1c2b4244; }

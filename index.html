@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -61,7 +61,6 @@
           <div id="map" role="application" aria-label="敷嶋てとらさんが訪れた場所の地図"></div>
           <div class="map-note"><span class="map-note-dot"></span> <span id="map-note-text">登録地点を表示中</span></div>
           <button class="locate-button" id="locate-button" type="button" aria-label="現在地を地図に表示" title="現在地"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
-          <div class="map-attribution-note">© OpenStreetMap © CARTO</div>
         </div>
       </section>
 
@@ -87,7 +86,7 @@
 
     <footer class="footer"><a class="footer-brand" href="#home">てとらさんぽ帖</a><span>UNOFFICIAL FAN PROJECT · 2026</span><a href="#about">About this map ↑</a></footer>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
     <script src="data/data.js"></script>
     <script src="app.js"></script>
   </body>

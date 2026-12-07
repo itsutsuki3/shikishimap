@@ -19,6 +19,6 @@ Workers Builds は必要な API token を Cloudflare 側で自動作成できま
 
 ## 開発・地図
 
-`npm install` のあと `npm run dev` でローカルプレビューを起動できます。現在地から探す機能には HTTPS が必要です。地図はLeaflet、文字なしの地図タイルはCARTO Positron No Labelsを使い、地図上に OpenStreetMap と CARTO の著作権表示を残しています。
+`npm install` のあと `npm run dev` でローカルプレビューを起動できます。現在地から探す機能には HTTPS が必要です。地図は MapLibre GL JS と OpenFreeMap を使い、API キーなしで表示します。地図の文字を隠してピンを見やすくし、地図上には OpenFreeMap・OpenMapTiles・OpenStreetMap の著作権表示を残しています。
 
 サムネイルはYouTubeの公開サムネイルURLから読み込みます。本人・所属先とは関係のない非公式のファンプロジェクトです。

@@ -30,17 +30,38 @@
   let userPosition = null;
   let userMarker = null;
   let toastTimer;
-  let markerLayer;
+  let mapErrorShown = false;
+  let map;
   const markers = new Map();
 
-  const map = L.map("map", { scrollWheelZoom: true, zoomControl: false, preferCanvas: true }).setView([35.715, 139.766], 12.5);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/light_nolabels/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> &copy; <a href=\"https://carto.com/attributions\">CARTO</a>",
-    subdomains: "abcd",
-    maxZoom: 20
-  }).addTo(map);
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-  markerLayer = L.layerGroup().addTo(map);
+  map = new maplibregl.Map({
+    container: "map",
+    style: "https://tiles.openfreemap.org/styles/bright",
+    center: [139.766, 35.715],
+    zoom: 12.5,
+    minZoom: 3,
+    maxZoom: 18,
+    attributionControl: false
+  });
+  map.dragRotate.disable();
+  map.touchZoomRotate.disableRotation();
+  map.touchPitch.disable();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  map.addControl(new maplibregl.AttributionControl({
+    compact: true,
+    customAttribution: "© OpenFreeMap © OpenMapTiles Data from OpenStreetMap"
+  }), "bottom-left");
+  map.on("style.load", () => {
+    // Keep the basemap quiet so the place pins remain the focus.
+    (map.getStyle().layers || []).forEach((layer) => {
+      if (layer.type === "symbol") map.setLayoutProperty(layer.id, "visibility", "none");
+    });
+  });
+  map.on("error", () => {
+    if (mapErrorShown) return;
+    mapErrorShown = true;
+    toast("地図を読み込めませんでした。通信状況を確認して再読み込みしてください。");
+  });
   nodes.placeCount.textContent = String(places.length);
   nodes.videoCount.textContent = String(videos.length);
 
@@ -106,30 +127,38 @@
   }
 
   function markerIcon(index, isSelected) {
-    return L.divIcon({
-      className: "",
-      html: `<div class="place-marker${isSelected ? " is-active" : ""}"><span>${String(index + 1).padStart(2, "0")}</span></div>`,
-      iconSize: isSelected ? [31, 31] : [24, 24],
-      iconAnchor: isSelected ? [15, 29] : [11, 22]
-    });
+    const wrapper = element("div", "place-marker-wrap");
+    const pin = element("button", `place-marker${isSelected ? " is-active" : ""}`);
+    pin.type = "button";
+    pin.append(element("span", "", String(index + 1).padStart(2, "0")));
+    wrapper.append(pin);
+    return { wrapper, pin };
   }
 
   function renderMap(visiblePlaces, fit = false) {
-    markerLayer.clearLayers();
+    markers.forEach((marker) => marker.remove());
     markers.clear();
     const ordered = visiblePlaces.slice();
     ordered.forEach((place, index) => {
-      const marker = L.marker([place.lat, place.lng], { icon: markerIcon(index, place.id === selectedPlace), keyboard: true, title: place.name });
-      marker.bindPopup(`<span class="popup-category">${place.category}</span><span class="popup-name">${place.name}</span>`);
-      marker.on("click", () => focusPlace(place.id));
-      marker.addTo(markerLayer);
+      const { wrapper, pin } = markerIcon(index, place.id === selectedPlace);
+      pin.title = place.name;
+      pin.setAttribute("aria-label", `${place.name}の地図ピン`);
+      pin.setAttribute("aria-pressed", String(place.id === selectedPlace));
+      const marker = new maplibregl.Marker({ element: wrapper, anchor: "bottom" })
+        .setLngLat([place.lng, place.lat])
+        .addTo(map);
+      pin.addEventListener("click", (event) => {
+        event.stopPropagation();
+        focusPlace(place.id);
+      });
       markers.set(place.id, marker);
     });
-    if (userMarker) userMarker.addTo(markerLayer);
     if (fit && ordered.length > 1) {
-      map.fitBounds(L.latLngBounds(ordered.map((place) => [place.lat, place.lng])), { padding: [46, 46], maxZoom: 14 });
+      const lats = ordered.map((place) => place.lat);
+      const lngs = ordered.map((place) => place.lng);
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 46, maxZoom: 14, duration: 450 });
     } else if (ordered.length === 1) {
-      map.setView([ordered[0].lat, ordered[0].lng], 15);
+      map.easeTo({ center: [ordered[0].lng, ordered[0].lat], zoom: 15, duration: 350 });
     }
   }
 
@@ -226,9 +255,8 @@
     selectedPlace = placeId;
     const place = places.find((item) => item.id === placeId);
     if (!place) return;
-    map.setView([place.lat, place.lng], Math.max(map.getZoom(), 15), { animate: true });
+    map.easeTo({ center: [place.lng, place.lat], zoom: Math.max(map.getZoom(), 15), duration: 450 });
     render();
-    markers.get(placeId)?.openPopup();
     document.querySelector(`[data-place-id="${placeId}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -339,7 +367,7 @@
     mode = "videos";
     render();
     document.querySelector(".results-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    map.invalidateSize({ pan: false });
+    map.resize();
   }
 
   function setMode(nextMode) {
@@ -353,7 +381,7 @@
     if (mode === "nearby") requestLocation();
     if (mode === "search") setTimeout(() => nodes.searchInput.focus({ preventScroll: true }), 50);
     document.querySelector(".map-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    map.invalidateSize({ pan: false });
+    map.resize();
   }
 
   function requestLocation() {
@@ -364,13 +392,14 @@
     nodes.nearbyStatus.textContent = "現在地を確認しています…";
     navigator.geolocation.getCurrentPosition((position) => {
       userPosition = { lat: position.coords.latitude, lng: position.coords.longitude };
-      if (userMarker) markerLayer.removeLayer(userMarker);
-      userMarker = L.marker([userPosition.lat, userPosition.lng], {
-        icon: L.divIcon({ className: "", html: '<div class="user-marker"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
-        title: "現在地",
-        zIndexOffset: 1000
-      });
-      map.setView([userPosition.lat, userPosition.lng], 14);
+      if (userMarker) userMarker.remove();
+      const userDot = element("div", "user-marker");
+      userDot.setAttribute("role", "img");
+      userDot.setAttribute("aria-label", "現在地");
+      userMarker = new maplibregl.Marker({ element: userDot })
+        .setLngLat([userPosition.lng, userPosition.lat])
+        .addTo(map);
+      map.flyTo({ center: [userPosition.lng, userPosition.lat], zoom: 14 });
       nodes.nearbyStatus.textContent = "現在地の情報はこのページ内だけで使い、サーバーには送信しません。";
       render();
     }, (error) => {
@@ -409,11 +438,11 @@
       setMode("home");
     }
   });
-  window.addEventListener("resize", () => map.invalidateSize({ pan: false }));
+  window.addEventListener("resize", () => map.resize());
   window.addEventListener("hashchange", () => {
     if (location.hash === "#home") setMode("home");
   });
 
   render();
-  requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+  requestAnimationFrame(() => map.resize());
 })();
