@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+  <body data-mode="home">
     <a class="skip-link" href="#content">コンテンツへ移動</a>
     <header class="topbar">
       <a class="brand" href="#home" aria-label="てとらさんぽ帖 ホーム">
@@ -21,15 +21,8 @@
         <span class="brand-copy"><strong>てとらさんぽ帖</strong><small>SHIKISHIMA FIELD NOTES</small></span>
       </a>
       <div class="topbar-note"><span class="live-dot"></span> 動画の景色を、地図の上へ</div>
-      <a class="about-link" href="#about">この地図について <span aria-hidden="true">↗</span></a>
+      <div class="topbar-actions"><a class="csv-edit-link" id="csv-edit-link" href="https://github.com/itsutsuki3/shikishimap/edit/main/data/places.csv" target="_blank" rel="noopener" hidden>CSVでデータ更新 <span aria-hidden="true">↗</span></a><button class="home-button" id="home-button" type="button" hidden><span aria-hidden="true">←</span> トップへ戻る</button></div>
     </header>
-
-    <nav class="mode-nav" aria-label="場所の探し方">
-      <button class="mode-tab is-active" data-mode="home" type="button"><span class="tab-num">01</span> 入口</button>
-      <button class="mode-tab" data-mode="nearby" type="button"><span class="tab-num">02</span> 現在地から探す</button>
-      <button class="mode-tab" data-mode="videos" type="button"><span class="tab-num">03</span> 動画から探す</button>
-      <button class="mode-tab" data-mode="search" type="button"><span class="tab-num">04</span> 検索から探す</button>
-    </nav>
 
     <main id="content">
       <section class="intro" id="intro" aria-labelledby="intro-title">
@@ -52,7 +45,6 @@
             <span class="entry-text"><strong>検索から探す</strong><small>場所や動画名で見つける</small></span><span class="entry-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
-        <div class="intro-foot"><span>登録地点 <strong id="place-count">—</strong></span><span class="intro-foot-sep">·</span><span>散歩動画 <strong id="video-count">—</strong></span><span class="intro-foot-right">地図を動かして、気になるピンを選んでください <span aria-hidden="true">↓</span></span></div>
       </section>
 
       <section class="map-section" aria-label="場所の地図">
@@ -80,14 +72,15 @@
 
       <section class="about-section" id="about">
         <div class="about-left"><p class="eyebrow">A FAN-MADE MAP</p><h2>動画の景色を、<br />その場所で。</h2></div>
-        <div class="about-right"><p>てとらさんの散歩や旅の動画で紹介された場所を集めた、非公式のファンメイドマップです。動画で訪れたことを確認できる地点から少しずつ掲載しています。</p><p>位置は公開されている施設の住所や地図情報をもとにしています。営業日や営業時間は変わることがあるので、お出かけ前に各施設の最新情報をご確認ください。</p><div class="about-links"><a href="https://www.youtube.com/channel/UChAQQ9at2MDlXjvQX3vL3Yw" target="_blank" rel="noopener">敷嶋てとらch. <span>↗</span></a><a href="https://x.com/tetratex_ch" target="_blank" rel="noopener">X @tetratex_ch <span>↗</span></a></div></div>
+        <div class="about-right"><p>てとらさんの散歩や旅の動画で紹介された場所を集めた、非公式のファンメイドマップです。動画で訪れたことを確認できる地点から少しずつ掲載しています。</p><p>場所データはCSVで管理しています。GitHubのCSVを更新すると、公開サイトにも自動で反映されます。</p><p>位置は公開されている施設の住所や地図情報をもとにしています。営業日や営業時間は変わることがあるので、お出かけ前に各施設の最新情報をご確認ください。</p><div class="about-links"><a href="https://www.youtube.com/channel/UChAQQ9at2MDlXjvQX3vL3Yw" target="_blank" rel="noopener">敷嶋てとらch. <span>↗</span></a><a href="https://x.com/tetratex_ch" target="_blank" rel="noopener">X @tetratex_ch <span>↗</span></a><a href="https://github.com/itsutsuki3/shikishimap/edit/main/data/places.csv" target="_blank" rel="noopener">場所データを更新（CSV） <span>↗</span></a></div></div>
       </section>
     </main>
 
     <footer class="footer"><a class="footer-brand" href="#home">てとらさんぽ帖</a><span>UNOFFICIAL FAN PROJECT · 2026</span><a href="#about">About this map ↑</a></footer>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-    <script src="data/data.js"></script>
+    <script src="data/data-loader.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
+
