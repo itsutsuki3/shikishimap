@@ -402,6 +402,78 @@
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
   }
 
+  const resultsPanel = document.querySelector(".results-section");
+  const sheetHandle = document.querySelector(".sheet-handle");
+  if (resultsPanel && sheetHandle) {
+    let sheetDrag = null;
+    let suppressHandleClick = false;
+
+    function sheetHeights() {
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      const topbarHeight = document.querySelector(".topbar")?.getBoundingClientRect().height || 48;
+      const collapsed = Math.min(150, Math.max(118, viewportHeight * 0.23));
+      const middle = Math.min(430, Math.max(220, viewportHeight * 0.46));
+      const expanded = Math.max(middle, viewportHeight - topbarHeight - 8);
+      return [...new Set([collapsed, middle, expanded])].sort((a, b) => a - b);
+    }
+
+    function nearestSheetHeight(height, stops) {
+      return stops.reduce((nearest, stop) => Math.abs(stop - height) < Math.abs(nearest - height) ? stop : nearest, stops[0]);
+    }
+
+    function finishSheetDrag(event) {
+      if (!sheetDrag || sheetDrag.pointerId !== event.pointerId) return;
+      const drag = sheetDrag;
+      const deltaY = event.clientY - drag.startY;
+      const currentHeight = resultsPanel.getBoundingClientRect().height;
+      const stops = sheetHeights();
+      let targetHeight = nearestSheetHeight(currentHeight, stops);
+      if (deltaY > 36) targetHeight = stops.filter((height) => height < drag.startHeight - 12).at(-1) || stops[0];
+      if (deltaY < -36) targetHeight = stops.find((height) => height > drag.startHeight + 12) || stops[stops.length - 1];
+      sheetDrag = null;
+      suppressHandleClick = true;
+      resultsPanel.classList.remove("is-dragging");
+      resultsPanel.style.setProperty("--sheet-height", `${targetHeight}px`);
+      if (sheetHandle.hasPointerCapture(event.pointerId)) sheetHandle.releasePointerCapture(event.pointerId);
+    }
+
+    sheetHandle.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      suppressHandleClick = false;
+      sheetDrag = {
+        pointerId: event.pointerId,
+        startY: event.clientY,
+        startHeight: resultsPanel.getBoundingClientRect().height
+      };
+      resultsPanel.classList.add("is-dragging");
+      resultsPanel.style.setProperty("--sheet-height", `${sheetDrag.startHeight}px`);
+      sheetHandle.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    sheetHandle.addEventListener("pointermove", (event) => {
+      if (!sheetDrag || sheetDrag.pointerId !== event.pointerId) return;
+      const stops = sheetHeights();
+      const nextHeight = Math.min(stops[stops.length - 1], Math.max(stops[0], sheetDrag.startHeight + sheetDrag.startY - event.clientY));
+      resultsPanel.style.setProperty("--sheet-height", `${nextHeight}px`);
+    });
+    sheetHandle.addEventListener("pointerup", finishSheetDrag);
+    sheetHandle.addEventListener("pointercancel", finishSheetDrag);
+    sheetHandle.addEventListener("click", () => {
+      if (suppressHandleClick) {
+        suppressHandleClick = false;
+        return;
+      }
+      const stops = sheetHeights();
+      const currentHeight = resultsPanel.getBoundingClientRect().height;
+      const middleIndex = Math.min(1, stops.length - 1);
+      const nextHeight = currentHeight < stops[middleIndex] - 24
+        ? stops[middleIndex]
+        : currentHeight < stops[stops.length - 1] - 24 ? stops[stops.length - 1] : stops[middleIndex];
+      resultsPanel.style.setProperty("--sheet-height", `${nextHeight}px`);
+    });
+  }
+
   document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
   if (nodes.homeButton) nodes.homeButton.addEventListener("click", () => setMode("home"));
   nodes.locateButton.addEventListener("click", () => {
