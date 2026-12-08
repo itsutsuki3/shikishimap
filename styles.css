@@ -247,3 +247,129 @@ body[data-mode="search"] .about-section, body[data-mode="search"] .footer { disp
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
+/* Keep the map as the full-screen canvas while the results panel scrolls above it. */
+body[data-mode="nearby"] .explore-view,
+body[data-mode="videos"] .explore-view,
+body[data-mode="search"] .explore-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #e6e8e3;
+}
+body[data-mode="nearby"] .map-section,
+body[data-mode="videos"] .map-section,
+body[data-mode="search"] .map-section {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  background: transparent;
+}
+body[data-mode="nearby"] .section-label,
+body[data-mode="videos"] .section-label,
+body[data-mode="search"] .section-label,
+body[data-mode="nearby"] .map-note,
+body[data-mode="videos"] .map-note,
+body[data-mode="search"] .map-note { display: none; }
+body[data-mode="nearby"] .map-frame,
+body[data-mode="videos"] .map-frame,
+body[data-mode="search"] .map-frame {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  border: 0;
+}
+body[data-mode="nearby"] .locate-button,
+body[data-mode="videos"] .locate-button,
+body[data-mode="search"] .locate-button {
+  top: calc(var(--topbar-height) + 14px);
+  right: 16px;
+  bottom: auto;
+}
+body[data-mode="nearby"] .results-section,
+body[data-mode="videos"] .results-section,
+body[data-mode="search"] .results-section {
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--topbar-height) + 12px);
+  bottom: 14px;
+  left: clamp(14px, 2.6vw, 34px);
+  width: min(430px, calc(100vw - 28px));
+  max-height: calc(100dvh - var(--topbar-height) - 26px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  border: 1px solid rgba(222, 222, 214, .9);
+  background: rgba(255, 254, 250, .96);
+  box-shadow: 0 12px 40px rgba(36, 41, 35, .18);
+  backdrop-filter: blur(14px);
+}
+body[data-mode="nearby"] .results-grid,
+body[data-mode="nearby"] .results-grid.video-grid,
+body[data-mode="videos"] .results-grid,
+body[data-mode="videos"] .results-grid.video-grid,
+body[data-mode="search"] .results-grid,
+body[data-mode="search"] .results-grid.video-grid { grid-template-columns: 1fr; gap: 10px; }
+body[data-mode="nearby"] .video-card-featured,
+body[data-mode="videos"] .video-card-featured,
+body[data-mode="search"] .video-card-featured { grid-column: auto; grid-template-columns: 1fr; }
+body[data-mode="nearby"] .video-card-featured .video-thumb-wrap,
+body[data-mode="videos"] .video-card-featured .video-thumb-wrap,
+body[data-mode="search"] .video-card-featured .video-thumb-wrap { aspect-ratio: 16/9; min-height: 0; }
+body[data-mode="nearby"] .feature-video,
+body[data-mode="videos"] .feature-video,
+body[data-mode="search"] .feature-video { grid-template-columns: 1fr; gap: 12px; }
+
+@media (max-width: 760px) {
+  body[data-mode="nearby"] .results-section,
+  body[data-mode="videos"] .results-section,
+  body[data-mode="search"] .results-section {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: none;
+    height: clamp(220px, 46dvh, 430px);
+    padding: 24px 15px calc(16px + env(safe-area-inset-bottom));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 14px 14px 0 0;
+  }
+  body[data-mode="nearby"] .results-section::before,
+  body[data-mode="videos"] .results-section::before,
+  body[data-mode="search"] .results-section::before {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 34px;
+    height: 4px;
+    border-radius: 4px;
+    background: #d5d4cb;
+    content: "";
+    transform: translateX(-50%);
+  }
+  body[data-mode="nearby"] .results-head,
+  body[data-mode="videos"] .results-head,
+  body[data-mode="search"] .results-head { padding-bottom: 12px; }
+  body[data-mode="nearby"] .results-head h2,
+  body[data-mode="videos"] .results-head h2,
+  body[data-mode="search"] .results-head h2 { font-size: 21px; }
+  body[data-mode="nearby"] .maplibregl-ctrl-bottom-left,
+  body[data-mode="nearby"] .maplibregl-ctrl-bottom-right,
+  body[data-mode="videos"] .maplibregl-ctrl-bottom-left,
+  body[data-mode="videos"] .maplibregl-ctrl-bottom-right,
+  body[data-mode="search"] .maplibregl-ctrl-bottom-left,
+  body[data-mode="search"] .maplibregl-ctrl-bottom-right {
+    bottom: calc(clamp(220px, 46dvh, 430px) + 7px);
+  }
+}
+
