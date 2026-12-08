@@ -326,6 +326,7 @@ body[data-mode="search"] .video-card-featured .video-thumb-wrap { aspect-ratio: 
 body[data-mode="nearby"] .feature-video,
 body[data-mode="videos"] .feature-video,
 body[data-mode="search"] .feature-video { grid-template-columns: 1fr; gap: 12px; }
+.sheet-handle { display: none; }
 
 @media (max-width: 760px) {
   body[data-mode="nearby"] .results-section,
@@ -337,26 +338,37 @@ body[data-mode="search"] .feature-video { grid-template-columns: 1fr; gap: 12px;
     left: 0;
     width: 100%;
     max-height: none;
-    height: clamp(220px, 46dvh, 430px);
-    padding: 24px 15px calc(16px + env(safe-area-inset-bottom));
+    height: var(--sheet-height, clamp(220px, 46dvh, 430px));
+    padding: 0 15px calc(16px + env(safe-area-inset-bottom));
     border-right: 0;
     border-bottom: 0;
     border-left: 0;
     border-radius: 14px 14px 0 0;
   }
-  body[data-mode="nearby"] .results-section::before,
-  body[data-mode="videos"] .results-section::before,
-  body[data-mode="search"] .results-section::before {
-    position: absolute;
-    top: 9px;
-    left: 50%;
-    width: 34px;
-    height: 4px;
-    border-radius: 4px;
-    background: #d5d4cb;
-    content: "";
-    transform: translateX(-50%);
+  body[data-mode="nearby"] .results-section,
+  body[data-mode="videos"] .results-section,
+  body[data-mode="search"] .results-section { transition: height .22s cubic-bezier(.2,.7,.25,1); }
+  body[data-mode="nearby"] .results-section.is-dragging,
+  body[data-mode="videos"] .results-section.is-dragging,
+  body[data-mode="search"] .results-section.is-dragging { transition: none; }
+  .sheet-handle {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: calc(100% + 30px);
+    height: 28px;
+    margin: 0 -15px 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    background: rgba(255, 254, 250, .98);
+    cursor: grab;
+    touch-action: none;
   }
+  .sheet-handle:active { cursor: grabbing; }
+  .sheet-handle span { display: block; width: 34px; height: 4px; border-radius: 4px; background: #c9c8bf; }
   body[data-mode="nearby"] .results-head,
   body[data-mode="videos"] .results-head,
   body[data-mode="search"] .results-head { padding-bottom: 12px; }
