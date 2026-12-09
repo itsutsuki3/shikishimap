@@ -7,16 +7,18 @@
     homeButton: document.querySelector("#home-button"),
     backLabel: document.querySelector("#back-label"),
     resultsGrid: document.querySelector("#results-grid"),
-    resultsHeading: document.querySelector("#results-heading"),
     videoSearchInput: document.querySelector("#video-search-input"),
     videoList: document.querySelector("#video-list"),
     sheetHandle: document.querySelector("#sheet-handle"),
+    locateButton: document.querySelector("#locate-button"),
     toast: document.querySelector("#toast")
   };
 
   let mode = "home";
   let selectedVideo = null;
   let selectedPlace = null;
+  let userPosition = null;
+  let userMarker = null;
   let toastTimer;
   let mapErrorShown = false;
   const markers = new Map();
@@ -176,10 +178,7 @@
     image.alt = "";
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
-    const play = element("div", "play-mark");
-    play.setAttribute("aria-hidden", "true");
-    play.append(element("span", "", "▶"));
-    thumb.append(image, play);
+    thumb.append(image);
     card.append(thumb, element("h2", "", video.title));
     card.addEventListener("click", () => selectVideo(video.id));
     return card;
@@ -202,7 +201,6 @@
     document.body.dataset.mode = mode;
     nodes.homeButton.hidden = mode === "home";
     nodes.backLabel.textContent = mode === "map" && selectedVideo ? "動画一覧" : "トップ";
-    nodes.resultsHeading.textContent = "候補一覧";
     renderVideoList();
     if (mode === "map") {
       const visiblePlaces = renderPlaceList();
@@ -214,7 +212,7 @@
 
   function sheetStops() {
     const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    const collapsed = 78;
+    const collapsed = 86;
     const middle = Math.min(520, Math.max(230, viewportHeight * 0.42));
     const expanded = Math.max(middle, viewportHeight - 142);
     return Array.from(new Set([collapsed, middle, expanded])).sort((a, b) => a - b);
@@ -252,6 +250,31 @@
     }
   }
 
+  function requestLocation() {
+    if (!navigator.geolocation) {
+      toast("このブラウザーでは現在地を取得できません。");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition((position) => {
+      userPosition = { lat: position.coords.latitude, lng: position.coords.longitude };
+      if (userMarker) userMarker.remove();
+      const dot = element("div", "user-marker");
+      dot.setAttribute("role", "img");
+      dot.setAttribute("aria-label", "現在地");
+      userMarker = new maplibregl.Marker({ element: dot })
+        .setLngLat([userPosition.lng, userPosition.lat])
+        .addTo(map);
+      map.flyTo({ center: [userPosition.lng, userPosition.lat], zoom: Math.max(map.getZoom(), 14), duration: 500 });
+    }, (error) => {
+      const messages = {
+        1: "現在地を使うには、ブラウザーで位置情報を許可してください。",
+        2: "現在地を確認できませんでした。もう一度お試しください。",
+        3: "現在地の確認に時間がかかりました。もう一度お試しください。"
+      };
+      toast(messages[error.code] || messages[2]);
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  }
+
   function selectVideo(videoId) {
     selectedVideo = videoId;
     selectedPlace = null;
@@ -274,7 +297,6 @@
     selectedPlace = placeId;
     const place = places.find((item) => item.id === placeId);
     if (!place) return;
-    map.easeTo({ center: [place.lng, place.lat], zoom: Math.max(map.getZoom(), 15), duration: 450 });
     render();
     if (window.matchMedia("(max-width: 760px)").matches) {
       const stops = sheetStops();
@@ -341,6 +363,7 @@
       else if (nextMode === "videos") setMode("videos");
     });
   });
+  nodes.locateButton.addEventListener("click", requestLocation);
   nodes.homeButton.addEventListener("click", () => {
     if (mode === "map" && selectedVideo) setMode("videos");
     else setMode("home");
