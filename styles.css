@@ -48,6 +48,7 @@ main { min-height: calc(100svh - var(--topbar-height)); }
 .home-screen { min-height: calc(100svh - var(--topbar-height)); display: block; padding: clamp(28px, 6vh, 64px) 20px 0; }
 .home-content { width: min(760px, 100%); min-height: calc(100svh - var(--topbar-height) - clamp(28px, 6vh, 64px)); margin: 0 auto; display: flex; flex-direction: column; }
 .home-about h1 { margin: 0 0 10px; font-size: clamp(19px, 2.2vw, 24px); font-weight: 600; }
+.home-about h2 { margin: 20px 0 8px; font-size: clamp(16px, 1.8vw, 20px); font-weight: 600; }
 .home-about p { max-width: 600px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
 .home-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
 .home-links a { color: var(--accent); font-size: 11px; text-decoration: none; }
